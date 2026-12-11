@@ -1,4 +1,4 @@
-import { fetchRows, formatAed, formatRelative } from "@/lib/data";
+import { fetchRows, formatAed, formatRelative, requestNow } from "@/lib/data";
 import { DemoBanner, PageHeader, Kpi, PaymentStatusPill, SectionTitle } from "@/components/ui";
 import { RESOLUTION_TEMPLATES, type DisputeReason } from "@/lib/growth";
 
@@ -14,7 +14,7 @@ export default async function PaymentsPage() {
 
   const payments = paymentsRes.rows;
   const disputes = disputesRes.rows;
-  const now = Date.now();
+  const now = requestNow();
   const sumExpected = payments.reduce((s, p) => s + (Number(p.amount_expected) || 0), 0);
   const sumReceived = payments.filter((p) => p.status === "confirmed").reduce((s, p) => s + (Number(p.amount_received) || 0), 0);
   const sumThisMonth = payments

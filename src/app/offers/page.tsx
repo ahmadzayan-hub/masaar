@@ -1,4 +1,4 @@
-import { fetchRows, formatAed, formatDate } from "@/lib/data";
+import { fetchRows, formatAed, formatDate, requestNow } from "@/lib/data";
 import { DemoBanner, PageHeader, Kpi, SectionTitle } from "@/components/ui";
 import clsx from "clsx";
 
@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export default async function OffersPage() {
   const { rows, demoMode } = await fetchRows("offers", { order: "end_at" });
-  const now = Date.now();
+  const now = requestNow();
   const active = rows.filter((r) => r.active && new Date(r.end_at as string).getTime() > now);
   const expired = rows.filter((r) => !r.active || new Date(r.end_at as string).getTime() <= now);
 
