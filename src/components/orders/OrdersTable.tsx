@@ -37,6 +37,37 @@ const PAYMENT_FILTERS: { key: string; label: string }[] = [
   { key: "refunded", label: "Refunded" },
 ];
 
+/**
+ * Sortable column header button. Defined at module level: a component declared
+ * inside OrdersTable would be a new type on every render, remounting the button
+ * and dropping keyboard focus after each sort.
+ */
+function SortButton({
+  active,
+  dir,
+  onToggle,
+  children,
+}: {
+  active: boolean;
+  dir: "asc" | "desc";
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      className={clsx(
+        "inline-flex items-center gap-1 uppercase tracking-[0.12em] hover:text-[color:rgb(var(--ink))]",
+        active && "text-[color:rgb(var(--gold-deep))]"
+      )}
+    >
+      {children}
+      <span aria-hidden className="text-[9px]">{active ? (dir === "asc" ? "▲" : "▼") : "↕"}</span>
+    </button>
+  );
+}
+
 export function OrdersTable({ rows }: { rows: OrderRowView[] }) {
   const [query, setQuery] = useState("");
   const [payment, setPayment] = useState("all");
@@ -71,23 +102,6 @@ export function OrdersTable({ rows }: { rows: OrderRowView[] }) {
   function ariaSort(key: SortKey): "ascending" | "descending" | "none" {
     if (key !== sortKey) return "none";
     return sortDir === "asc" ? "ascending" : "descending";
-  }
-
-  function SortButton({ k, children }: { k: SortKey; children: React.ReactNode }) {
-    const active = k === sortKey;
-    return (
-      <button
-        type="button"
-        onClick={() => toggleSort(k)}
-        className={clsx(
-          "inline-flex items-center gap-1 uppercase tracking-[0.12em] hover:text-[color:rgb(var(--ink))]",
-          active && "text-[color:rgb(var(--gold-deep))]"
-        )}
-      >
-        {children}
-        <span aria-hidden className="text-[9px]">{active ? (sortDir === "asc" ? "▲" : "▼") : "↕"}</span>
-      </button>
-    );
   }
 
   const filtersActive = query.trim() !== "" || payment !== "all";
@@ -141,11 +155,11 @@ export function OrdersTable({ rows }: { rows: OrderRowView[] }) {
             <thead>
               <tr>
                 <th>Order</th>
-                <th aria-sort={ariaSort("customer")}><SortButton k="customer">Customer</SortButton></th>
+                <th aria-sort={ariaSort("customer")}><SortButton active={sortKey === "customer"} dir={sortDir} onToggle={() => toggleSort("customer")}>Customer</SortButton></th>
                 <th>City</th>
-                <th aria-sort={ariaSort("totalAed")}><SortButton k="totalAed">Total</SortButton></th>
+                <th aria-sort={ariaSort("totalAed")}><SortButton active={sortKey === "totalAed"} dir={sortDir} onToggle={() => toggleSort("totalAed")}>Total</SortButton></th>
                 <th>Status</th><th>Payment</th><th>Courier</th><th>ETA</th>
-                <th aria-sort={ariaSort("createdAt")}><SortButton k="createdAt">When</SortButton></th>
+                <th aria-sort={ariaSort("createdAt")}><SortButton active={sortKey === "createdAt"} dir={sortDir} onToggle={() => toggleSort("createdAt")}>When</SortButton></th>
               </tr>
             </thead>
             <tbody>

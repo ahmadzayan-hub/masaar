@@ -42,8 +42,12 @@ export default function ConfirmationsPage() {
   const [updatedAt, setUpdatedAt] = useState<string>("");
   const [busy, setBusy] = useState<string | null>(null);
   const [live, setLive] = useState(true);
+  // The polling timer reads the latest `live` through a ref. The ref is written
+  // in an effect, never during render.
   const liveRef = useRef(live);
-  liveRef.current = live;
+  useEffect(() => {
+    liveRef.current = live;
+  }, [live]);
 
   const load = useCallback(async () => {
     try {
@@ -61,11 +65,16 @@ export default function ConfirmationsPage() {
   }, []);
 
   useEffect(() => {
-    load();
+    // The first load is deferred one tick so no state is set synchronously in
+    // the effect body; the poll then repeats on REFRESH_MS.
+    const first = setTimeout(load, 0);
     const id = setInterval(() => {
       if (liveRef.current) load();
     }, REFRESH_MS);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
   }, [load]);
 
   async function resend(token: string) {

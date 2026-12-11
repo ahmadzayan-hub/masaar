@@ -182,3 +182,13 @@ export function formatRelative(iso: string | null | undefined): string {
   if (days < 30) return `${days}d ago`;
   return d.toLocaleDateString("en-AE", { day: "2-digit", month: "short" });
 }
+
+/**
+ * The current time for a request. Server pages that are `force-dynamic` render
+ * once per request, so reading the clock there is intended; routing it through
+ * one named helper keeps `Date.now()` out of component bodies (React's purity
+ * rule) and gives tests a single place to freeze time.
+ */
+export function requestNow(): number {
+  return Date.now();
+}
