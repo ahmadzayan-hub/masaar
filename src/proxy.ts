@@ -3,9 +3,11 @@
 // perimeter must be authenticated).
 //
 // Rules:
-// - Demo mode: when Supabase env is not configured, everything stays open —
-//   the console renders the in-memory demo dataset and there is nothing real
-//   to protect.
+// - Demo mode: only when explicitly enabled for local development
+//   (MASAAR_DEMO_MODE=1 and NODE_ENV !== "production") does a missing
+//   Supabase env render the in-memory demo dataset. Otherwise a missing
+//   Supabase env fails closed with 500 — a misconfigured production deploy
+//   must never look like a working console or accept writes it discards.
 // - Public even when configured: /login and the external webhooks
 //   (/api/webhook/whatsapp, /api/webhook/form-intake — Meta/Google call these;
 //   they carry their own verification).
@@ -16,12 +18,26 @@
 //   API routes get 401 JSON.
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isExplicitDemoMode } from "@/lib/demo-mode";
 
 export async function proxy(req: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!supabaseUrl || !supabaseAnonKey) {
-    return NextResponse.next(); // demo mode — Supabase not configured
+    if (isExplicitDemoMode()) return NextResponse.next();
+    console.error(
+      "[masaar] Supabase environment is not configured " +
+        "(NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY). " +
+        "Refusing to serve demo mode outside explicit local development."
+    );
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          "Server misconfigured: Supabase environment is not configured. Nothing was saved.",
+      },
+      { status: 500 }
+    );
   }
 
   const { pathname } = req.nextUrl;
