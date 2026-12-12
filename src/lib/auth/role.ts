@@ -2,10 +2,13 @@
 // The database policies are the real enforcement; this is for UX gating
 // and for demo mode, where there is no Supabase session.
 import { createClient, hasSupabaseEnv } from "@/lib/supabase/server";
+import { isExplicitDemoMode } from "@/lib/demo-mode";
 import type { AppRole } from "@/lib/orders/lifecycle";
 
 export async function getCurrentRole(): Promise<AppRole> {
-  if (!hasSupabaseEnv()) return "owner"; // demo mode — full local walkthrough
+  // Full local walkthrough only in explicit dev demo mode; a missing
+  // Supabase env anywhere else must not silently grant owner.
+  if (!hasSupabaseEnv()) return isExplicitDemoMode() ? "owner" : "readonly";
 
   const supabase = await createClient();
   const {

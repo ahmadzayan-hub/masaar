@@ -13,6 +13,7 @@ import { createClient, hasSupabaseEnv } from "@/lib/supabase/server";
 import { getAdminClient } from "@/lib/supabase/admin";
 import { getCurrentRole } from "@/lib/auth/role";
 import { MEDIA_BUCKET, mediaStoragePath, parseMediaMeta, validateMediaFile } from "@/lib/media";
+import { demoWriteBlock } from "@/lib/http/demo-guard";
 
 // Only explicit validation/RLS rejections prove that the insert was rolled
 // back. Transport failures, unknown codes and unique conflicts may accompany
@@ -60,6 +61,8 @@ export async function POST(req: NextRequest) {
     id,
   });
 
+  const blocked = demoWriteBlock("POST /api/media");
+  if (blocked) return blocked;
   if (!hasSupabaseEnv()) {
     return NextResponse.json({ ok: true, demo: true, asset: { id, file_url: path, ...meta.value, size_bytes: file.size } });
   }

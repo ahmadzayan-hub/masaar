@@ -13,6 +13,7 @@ import {
   roleMayTransition,
   eventForTransition,
 } from "@/lib/orders/lifecycle";
+import { demoWriteBlock } from "@/lib/http/demo-guard";
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   // Next 15: route params arrive as a promise.
@@ -32,6 +33,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     );
   }
 
+  const blocked = demoWriteBlock("POST /api/orders/[id]/status");
+  if (blocked) return blocked;
   if (!hasSupabaseEnv()) {
     // Demo mode: no persistence — report what the transition would do.
     return NextResponse.json({

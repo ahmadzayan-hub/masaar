@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient, hasSupabaseEnv } from "@/lib/supabase/server";
 import { getCurrentRole } from "@/lib/auth/role";
 import { isRecordTable, parseRecordCreate, parseRecordUpdate } from "@/lib/records";
+import { demoWriteBlock } from "@/lib/http/demo-guard";
 
 type Ctx = { params: Promise<{ table: string }> };
 
@@ -40,6 +41,8 @@ export async function POST(req: NextRequest, ctx: Ctx) {
   const parsed = parseRecordCreate(table, body.raw);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
+  const blocked = demoWriteBlock("POST /api/records/[table]");
+  if (blocked) return blocked;
   if (!hasSupabaseEnv()) return NextResponse.json({ ok: true, demo: true, record: parsed.value });
   const denied = await authorise();
   if (denied) return denied;
@@ -59,6 +62,8 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
   const { id, values } = parsed.value;
 
+  const blocked = demoWriteBlock("PATCH /api/records/[table]");
+  if (blocked) return blocked;
   if (!hasSupabaseEnv()) return NextResponse.json({ ok: true, demo: true, record: { id, ...values } });
   const denied = await authorise();
   if (denied) return denied;

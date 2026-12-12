@@ -7,6 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient, hasSupabaseEnv } from "@/lib/supabase/server";
 import { getCurrentRole } from "@/lib/auth/role";
 import { parseReviewCapture } from "@/lib/operator-productivity";
+import { demoWriteBlock } from "@/lib/http/demo-guard";
 
 export async function POST(req: NextRequest) {
   let raw: unknown;
@@ -19,6 +20,8 @@ export async function POST(req: NextRequest) {
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
   const review = parsed.value;
 
+  const blocked = demoWriteBlock("POST /api/reviews");
+  if (blocked) return blocked;
   if (!hasSupabaseEnv()) {
     return NextResponse.json({ ok: true, demo: true, review });
   }

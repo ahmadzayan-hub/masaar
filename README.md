@@ -41,7 +41,7 @@ See [`docs/PRODUCT_AUTHORITY.md`](docs/PRODUCT_AUTHORITY.md) for the full produc
 - **Live confirmations queue** (`/confirmations`). Polls every 5 seconds, with resend capped at 3 attempts.
 - **Durable persistence** to Supabase `intake_orders` and an optional Google Sheets mirror.
 - **Configurable AI provider**: `groq`, `together`, `openai`, `openai_compatible`, `anthropic`, `gemini` or `mock`. No keys in code.
-- **Demo mode**. With no Supabase env, every page renders a labelled in-memory sample dataset, so the console works on first run.
+- **Demo mode** (local development only). With `MASAAR_DEMO_MODE=1` and no Supabase env, every page renders a labelled in-memory sample dataset. In production, missing Supabase env fails closed (500) — demo writes are never reported as saved.
 - **Auth gate** (`src/middleware.ts`). When Supabase is configured, pages require a session and API routes return 401, except `/login` and the external webhooks.
 
 ## Screenshots
@@ -68,7 +68,7 @@ npm test                     # guardrail, intake, confirmation, pricing and pipe
 npm run dev                  # http://localhost:3000
 ```
 
-The app runs before Supabase is configured (demo mode) and before an AI key is set (`AI_PROVIDER=mock` returns placeholder analysis).
+For a first local run before Supabase is configured, set `MASAAR_DEMO_MODE=1` in `.env.local` (demo mode; ignored in production). The app also runs before an AI key is set (`AI_PROVIDER=mock` returns placeholder analysis).
 
 ### Database
 
@@ -171,7 +171,7 @@ flowchart LR
 | Output directory | `.next` |
 | Region | `fra1` (set in `vercel.json`) |
 
-**Environment variables.** None are required for the build. Without Supabase variables the deployment runs in public demo mode with sample data. For a live deployment set the variables from [`.env.example`](.env.example):
+**Environment variables.** None are required for the build, but a production deployment without Supabase variables fails closed (500) rather than serving demo data. For a live deployment set the variables from [`.env.example`](.env.example):
 
 | Variable | Purpose |
 |---|---|
